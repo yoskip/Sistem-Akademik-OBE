@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 /** Simple XLSX exporter (no external deps). */
 function xlsx_col_letter(int $n): string {
     $s = '';
@@ -148,6 +148,7 @@ function xlsx_build(array $headers, array $rows, string $title, array $meta = []
 
 function xlsx_download(string $filename, array $headers, array $rows, string $title, array $meta = [], array $numericCols = []): void {
     $data = xlsx_build($headers, $rows, $title, $meta, $numericCols);
+    while (ob_get_level() > 0) { ob_end_clean(); }
     if ($data === '' || !class_exists('ZipArchive')) {
         // fallback to csv if ZipArchive unavailable
         header('Content-Type: text/csv; charset=utf-8');
@@ -166,6 +167,7 @@ function xlsx_download(string $filename, array $headers, array $rows, string $ti
     header('Content-Disposition: attachment; filename="' . $filename . '"');
     header('Content-Length: ' . strlen($data));
     header('Cache-Control: max-age=0, no-store');
+    header('Pragma: public');
     echo $data;
     exit;
 }
